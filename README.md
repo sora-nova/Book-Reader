@@ -1,6 +1,4 @@
 # Book-Reader
-# Book-Reader
-
 An Android book-reading application that combines an HTML-based reading surface (`app/src/main/assets/book-reader.html`) with native Android UI controls, a reader settings sheet, chapter navigation, and display adjustments[cite: 9, 10].
 
 ## Features
