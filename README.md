@@ -1,3 +1,8 @@
+## Download and Install
+
+1. Go to the [Releases](https://github.com/sora-nova/Book-Reader/releases) page on this repository.
+2. Open the latest release (**Book Reader v1.0.0**) and download `BookReader.apk` under **Assets**.
+3. Open `BookReader.apk` on your Android device (allow installing unknown apps from your browser if prompted) and tap **Install**.
 # Book-Reader
 An Android book-reading application that combines an HTML-based reading surface (`app/src/main/assets/book-reader.html`) with native Android UI controls, a reader settings sheet, chapter navigation, and display adjustments[cite: 9, 10].
 
