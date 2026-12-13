@@ -1,167 +1,297 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
-<title>My Book Reader</title>
-<meta name="claude:search" content="A dark PDF book reader with a library of covers. Tap to turn pages, pinch to zoom, double tap for settings, scroll or page left and right, adjust graphics, jump by chapter and listen aloud.">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<style>
-:root{box-sizing:border-box;--bg:#000;--card:#19191e;--ink:#e9e9ee;--dim:#8d8d99;--a:#9d8cff;color-scheme:dark;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-*{box-sizing:inherit}html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--ink);font:16px system-ui,sans-serif;display:flex;flex-direction:column}
-button,.btn,input,select{font:inherit;color:var(--ink);background:var(--card);border:0;border-radius:12px;padding:10px 14px;cursor:pointer}
-header,footer{display:flex;gap:10px;align-items:center;padding:10px 14px}
-footer{flex-direction:column;gap:8px}.bar{display:flex;gap:8px;width:100%;align-items:center}
-.pill{background:var(--card);border-radius:30px;padding:8px 16px}#msg{flex:1;font-size:14px}
-header b{flex:1;font-size:20px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.btn,.on{background:var(--a)!important;color:#000!important}
-input[type=range]{flex:1;width:100%;padding:0;accent-color:var(--a);background:none}
-#view{flex:1;overflow:auto;min-height:0;text-align:center;touch-action:pan-x pan-y}
-.pg{margin:0 auto 6px}canvas{display:block;margin:auto;background:#fff}
-.home footer,.home .r,.bare header,.bare footer,body:not(.home) .h{display:none}
-#shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:16px;padding:14px;text-align:left}
-#shelf button{width:100%;background:none;padding:0;text-align:left;overflow-wrap:anywhere;font-size:14px}
-#shelf img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:12px;display:block;background:var(--card);margin-bottom:8px}
-#shelf .e{color:var(--a);padding:4px 0}
-dialog{background:#0b0b0e;color:var(--ink);border:1px solid var(--card);border-radius:20px;width:min(94vw,480px);max-height:85%;padding:16px}
-#sheet{margin-bottom:8px}dialog::backdrop{background:#000a}
-.seg{display:flex;gap:4px;background:var(--card);border-radius:14px;padding:4px;margin:8px 0}.seg button{flex:1;padding:8px 4px}
-.row{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px 2px;border-bottom:1px solid var(--card)}
-.row input[type=checkbox]{width:22px;height:22px;accent-color:var(--a)}
-.ch{background:none;text-align:left;flex:1;padding:4px}
-small{color:var(--dim)}
-</style></head><body class="home">
+    <title>My Book Reader</title>
+    <meta name="claude:search" content="A dark PDF book reader with a library of covers. Tap to turn pages, pinch to zoom, double tap for settings, scroll or page left and right, adjust graphics, jump by chapter and listen aloud.">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <style>
+        :root{box-sizing:border-box;--bg:#09090b;--card:#18181b;--ink:#f4f4f5;--dim:#a1a1aa;--a:#a18bff;color-scheme:dark;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+        *{box-sizing:inherit}html,body{height:100%;margin:0}
+        body{background:var(--bg);color:var(--ink);font:16px system-ui,sans-serif;display:flex;flex-direction:column}
+        button,.btn,input,select{font:inherit;color:var(--ink);background:var(--card);border:0;border-radius:12px;padding:10px 14px;cursor:pointer}
+        header,footer{display:flex;gap:10px;align-items:center;padding:10px 14px}
+        footer{flex-direction:column;gap:8px}.bar{display:flex;gap:8px;width:100%;align-items:center}
+        .pill{background:var(--card);border-radius:30px;padding:8px 16px}#msg{flex:1;font-size:14px}
+        header b{flex:1;font-size:20px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+        .btn,.on{background:var(--a)!important;color:#000!important}
+        input[type=range]{flex:1;width:100%;padding:0;accent-color:var(--a);background:none}
+        #view{flex:1;overflow:auto;min-height:0;text-align:center;touch-action:pan-x pan-y}
+        .pg{margin:0 auto 6px;will-change:transform}canvas{display:block;margin:auto;background:#fff}
+        #view:has(>.one){display:flex}#view>.one{margin:auto;flex:none}
+        button{transition:transform .15s}button:active{transform:scale(.93)}
+        dialog[open]{animation:up .25s ease-out}header,footer,#shelf>div{animation:fade .3s ease-out}
+        @keyframes up{from{transform:translateY(40px);opacity:0}}@keyframes fade{from{opacity:0}}
+        @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+        .home footer,.home .r,.bare header,.bare footer,body:not(.home) .h{display:none}
+        #shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:16px;padding:14px;text-align:left}
+        #shelf button{width:100%;background:none;padding:0;text-align:left;overflow-wrap:anywhere;font-size:14px}
+        #shelf img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:12px;display:block;background:var(--card);margin-bottom:8px}
+        #shelf .e{color:var(--a);padding:4px 0}
+        dialog{background:#0b0b0e;color:var(--ink);border:1px solid var(--card);border-radius:20px;width:min(94vw,480px);max-height:85%;padding:16px}
+        #sheet{margin-bottom:8px}dialog::backdrop{background:#000a}
+        .seg{display:flex;gap:4px;background:var(--card);border-radius:14px;padding:4px;margin:8px 0}.seg button{flex:1;padding:8px 4px}
+        .row{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px 2px;border-bottom:1px solid var(--card)}
+        .row input[type=checkbox]{width:22px;height:22px;accent-color:var(--a)}
+        .ch{background:none;text-align:left;flex:1;padding:4px}
+        small{color:var(--dim)}
+        nav{display:none;background:#0b0b0e;padding:8px;gap:8px}.home nav{display:flex}nav button{flex:1;background:none;color:var(--dim)}nav .on{color:#000}
+        h2{font-size:18px;text-align:left;margin:16px 14px 0}.tools{display:flex;gap:8px;padding:12px 14px 0;overflow-x:auto}.tools input{flex:1;min-width:0}.tools button{white-space:nowrap}
+        #shelf .card{position:relative}#shelf .more{position:absolute;top:6px;right:6px;width:auto;padding:4px 12px;background:#000c}
+        progress{display:block;width:100%;height:4px;accent-color:var(--a);margin-top:4px}
+        .cont{display:flex;gap:12px;margin:10px 14px 0;width:calc(100% - 28px);text-align:left;padding:8px;overflow-wrap:anywhere}.cont img{width:48px;height:72px;object-fit:cover;border-radius:8px}.cont span{flex:1;min-width:0}
+        #menu button{display:block;width:100%;text-align:left;margin-top:6px}
+        #menu .chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}#menu .chips button{width:auto;margin:0}#menu input{width:100%;margin-top:6px}
+        #view{position:relative;overflow-x:hidden}#view:has(.pg:not(.one)){overflow-x:auto}#view:has(>.one){overflow:auto}
+        nav button span{display:block;font-size:20px;transition:transform .22s}nav .on span{transform:scale(1.15)}nav button{border-radius:16px}
+        #view.enter>*{animation:enter .38s cubic-bezier(.2,.8,.2,1) both}@keyframes enter{from{opacity:0;transform:translateY(12px)}}
+        #view.enter .card{animation:enter .4s both}.card:nth-child(2){animation-delay:55ms!important}.card:nth-child(3){animation-delay:110ms!important}.card:nth-child(n+4){animation-delay:165ms!important}
+        dialog[open]{animation:pop .26s cubic-bezier(.2,.8,.2,1)}@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.96)}}dialog::backdrop{backdrop-filter:blur(4px)}
+        #toast{position:fixed;left:50%;bottom:90px;transform:translate(-50%,12px);opacity:0;pointer-events:none;background:#24242b;padding:10px 18px;border-radius:20px;transition:.22s;white-space:nowrap}#toast.show{opacity:1;transform:translate(-50%,0)}
+        .pulse{animation:beat .35s}@keyframes beat{50%{transform:scale(1.35)}}
+        .box{background:var(--card);border-radius:16px;padding:14px;margin:12px 14px 0;text-align:left}.box b{font-size:24px;display:block}.chart{display:flex;align-items:flex-end;gap:4px;height:80px}.chart i{flex:1;background:var(--a);border-radius:4px;min-height:3px}
+        .stage{position:absolute;perspective:1800px;z-index:2}.sheet{width:100%;height:100%;position:relative;transform-origin:left center;transform-style:preserve-3d}
+        .sheet>.pg,.back{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}.back{transform:rotateY(180deg);background:linear-gradient(90deg,#cfc6b3,#f1eadc 12%,#f1eadc 85%,#ddd4c0)}
+    </style></head><body class="home">
 <header><button class="r" id="lib" aria-label="Library">‹</button><b id="name">Library</b>
-<label class="btn h">Add book<input id="file" type="file" accept="application/pdf" hidden></label><button class="r" id="bm" aria-label="Bookmark this page">☆</button></header>
+    <label class="btn h">Add book<input id="file" type="file" accept="application/pdf" hidden></label><button class="r" id="hide" aria-label="Hide controls">⛶</button><button class="r" id="bm" aria-label="Bookmark this page">☆</button></header>
 <main id="view"></main>
+<div id="toast" role="status"></div>
+<nav id="nav"><button data-v="home" class="on"><span>⌂</span>Home</button><button data-v="saved"><span>♡</span>Saved</button><button data-v="library"><span>▤</span>Library</button><button data-v="stats"><span>▥</span>Stats</button></nav>
+<dialog id="menu"></dialog>
 <footer><div class="bar pill"><small>1</small><input id="range" type="range" min="1" value="1" aria-label="Page"><small id="total"></small></div>
-<div class="bar"><button id="auto" aria-label="Auto turn">⏱</button><button id="prev" aria-label="Previous page">←</button><button id="msg"></button><button id="next" aria-label="Next page">→</button><button id="gear" aria-label="Settings">⚙</button></div></footer>
+    <div class="bar"><button id="auto" aria-label="Auto turn">⏱</button><button id="prev" aria-label="Previous page">←</button><button id="msg"></button><button id="next" aria-label="Next page">→</button><button id="gear" aria-label="Settings">⚙</button></div></footer>
 <dialog id="timer"><div class="row"><b>Auto turn</b><button id="tclose">Close</button></div>
-<p>Turn every <b id="tlabel"></b></p><input id="secs" type="range" min="3" max="600" aria-label="Seconds per page">
-<div class="row"><span><button id="less">− 1 s</button> <button id="more">+ 1 s</button></span><button class="on" id="go">Start</button></div></dialog>
+    <p>Turn every <b id="tlabel"></b></p><input id="secs" type="range" min="3" max="600" aria-label="Seconds per page">
+    <div class="row"><span><button id="less">− 1 s</button> <button id="more">+ 1 s</button></span><button class="on" id="go">Start</button></div></dialog>
 <dialog id="sheet"><div class="row"><b>Settings</b><button id="close">Close</button></div>
-<div class="seg" id="tabs"><button data-t="read" class="on">Reader</button><button data-t="gfx">Graphics</button><button data-t="chap">Chapters</button><button data-t="tool">Tools</button></div>
-<section id="read"><small>Reading direction</small><div class="seg" id="dir"><button data-d="rtl">← Left</button><button data-d="down">↓ Scroll</button><button data-d="ltr">Right →</button></div>
-<label class="row">Tap to turn page<input type="checkbox" data-s="tap"></label><label class="row">Page animation<input type="checkbox" data-s="anim"></label>
-<label class="row">Split two-page spreads<input type="checkbox" data-s="split"></label><label class="row">Right half first<input type="checkbox" data-s="rfirst"></label>
-<div class="row">Zoom<span><button id="out">−</button> <button id="fit">Fit</button> <button id="in">+</button></span></div></section>
-<section id="gfx" hidden></section><section id="chap" hidden></section>
-<section id="tool" hidden><div class="row"><input id="q" placeholder="Word or page number"><button id="find">Find</button></div>
-<div class="row"><button id="mark">Bookmark page</button><select id="marks" aria-label="Bookmarks"></select></div><div class="row"><button id="say">Read aloud</button><small id="info" role="status"></small></div></section></dialog>
+    <div class="seg" id="tabs"><button data-t="read" class="on">Reader</button><button data-t="gfx">Graphics</button><button data-t="chap">Chapters</button><button data-t="tool">Tools</button></div>
+    <section id="read"><small>Reading direction</small><div class="seg" id="dir"><button data-d="rtl">← Left</button><button data-d="down">↓ Scroll</button><button data-d="ltr">Right →</button></div>
+        <label class="row">Tap to turn page<input type="checkbox" data-s="tap"></label><label class="row">Page turn animation<input type="checkbox" data-s="anim"></label><label class="row">Turn style<select data-s="style"><option value="slide">Slide</option><option value="curl">Curl / Flip</option><option value="fade">Fade</option></select></label>
+        <label class="row">Split two-page spreads<input type="checkbox" data-s="split"></label><label class="row">Right half first<input type="checkbox" data-s="rfirst"></label>
+        <div class="row">Zoom<span><button id="out">−</button> <button id="fit">Fit</button> <button id="in">+</button></span></div></section>
+    <section id="gfx" hidden></section><section id="chap" hidden></section>
+    <section id="tool" hidden><div class="row"><input id="q" placeholder="Word or page number"><button id="find">Find</button></div>
+        <div class="row"><button id="mark">Bookmark page</button><select id="marks" aria-label="Bookmarks"></select></div><div class="row"><button id="say">Read aloud</button><small id="info" role="status"></small></div></section></dialog>
 <dialog id="dlg"><p>Book name<br><input id="title"></p><p>Cover picture<br><input id="pic" type="file" accept="image/*"></p><button class="on" id="ok">Save</button> <button id="no">Cancel</button></dialog>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
 <script>
-const $=id=>document.getElementById(id),view=$('view'),body=document.body;
-const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
-const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-const set=Object.assign({dir:'ltr',tap:true,anim:true,dim:0,warm:0,sat:100,con:100,gray:false,inv:false,split:false,rfirst:false},get('settings',{}));
-let half=0,wide=false;
-let doc,page=1,zoom=1,key,marks=[],read=[],chaps=[],gen=0,obs,speaking=false,editing;
-const note=t=>$('info').textContent=t;
-const save=()=>put(key,{page,marks,read});
-function db(write){return new Promise((ok,no)=>{const r=indexedDB.open('reader',1);
-r.onupgradeneeded=()=>r.result.createObjectStore('s');r.onerror=no;
-r.onsuccess=()=>{const s=r.result.transaction('s',write?'readwrite':'readonly').objectStore('s');
-const q=write?s.put(write,write.name+write.blob.size):s.getAll();q.onsuccess=()=>ok(q.result);q.onerror=no}})}
-function quiet(){speaking=false;window.speechSynthesis&&speechSynthesis.cancel();$('say').textContent='Read aloud'}
-function status(){$('range').value=page;$('msg').textContent='Page '+page+' / '+doc.numPages;$('total').textContent=doc.numPages;$('bm').textContent=marks.includes(page)?'★':'☆';
-chaps.forEach(c=>{if(page>=c.end&&page<=c.end+1&&!read.includes(c.page))read.push(c.page)});save()}
-async function draw(el,n){const g=gen,p=await doc.getPage(n);if(g!==gen)return;
-const base=p.getViewport({scale:1}),cut=set.split&&base.width>base.height,bw=cut?base.width/2:base.width;if(set.dir!=='down')wide=cut;
-let fit=(view.clientWidth-8)/bw;
-if(set.dir!=='down')fit=Math.min(fit,(view.clientHeight-8)/base.height);
-const v=p.getViewport({scale:fit*zoom}),d=Math.min(devicePixelRatio||1,2),c=document.createElement('canvas');
-c.width=v.width*d;c.height=v.height*d;c.style.width=v.width+'px';c.style.height=v.height+'px';
-await p.render({canvasContext:c.getContext('2d'),viewport:v,transform:[d,0,0,d,0,0]}).promise;
-if(g!==gen)return;let out=[c],w=v.width,h=v.height;
-if(cut){w=v.width/2;const order=set.rfirst?[1,0]:[0,1];out=(set.dir==='down'?order:[order[half]]).map(s=>{const k=document.createElement('canvas');k.width=c.width/2;k.height=c.height;k.style.width=w+'px';k.style.height=v.height+'px';k.getContext('2d').drawImage(c,s*k.width,0,k.width,k.height,0,0,k.width,k.height);return k});h=v.height*out.length}
-el.style.minHeight=h+'px';el.style.width=w+'px';el.replaceChildren(...out);return true}
-async function show(n,step){if(!doc)return;quiet();half=0;page=Math.min(Math.max(1,n|0),doc.numPages);
-if(set.dir==='down'&&view.querySelector('[data-n]')){view.querySelector(`[data-n="${page}"]`).scrollIntoView();return status()}
-build()}
-async function build(){const g=++gen;obs&&obs.disconnect();view.replaceChildren();status();
-if(set.dir!=='down'){const el=document.createElement('div');el.className='pg';
-if(!await draw(el,page)||g!==gen)return;view.replaceChildren(el);view.scrollTo(0,0);
-if(set.anim&&el.animate&&!matchMedia('(prefers-reduced-motion:reduce)').matches)el.animate([{opacity:.2},{opacity:1}],180);return}
-const b=(await doc.getPage(1)).getViewport({scale:1});if(g!==gen)return;
-obs=new IntersectionObserver(es=>es.forEach(e=>{const el=e.target;if(e.isIntersecting){if(!el.firstChild)draw(el,+el.dataset.n).catch(()=>{})}else el.replaceChildren()}),{root:view,rootMargin:'600px'});
-const w=(view.clientWidth-8)*zoom;
-for(let i=1;i<=doc.numPages;i++){const el=document.createElement('div');el.className='pg';el.dataset.n=i;el.style.width=w+'px';el.style.minHeight=w*b.height/b.width+'px';view.append(el)}
-view.querySelector(`[data-n="${page}"]`).scrollIntoView();[...view.children].forEach(el=>obs.observe(el))}
-view.onscroll=()=>{if(!doc||set.dir!=='down')return;const mid=view.getBoundingClientRect().top+view.clientHeight/2;
-const el=[...view.children].find(e=>e.getBoundingClientRect().bottom>mid);if(el&&el.dataset.n&&+el.dataset.n!==page){page=+el.dataset.n;status()}};
-async function load(b){try{$('name').textContent='Opening…';doc=await pdfjsLib.getDocument({data:await b.blob.arrayBuffer(),isEvalSupported:false}).promise;
-key='book:'+b.name+b.blob.size;const s=get(key,{});marks=s.marks||[];read=s.read||[];page=Math.min(s.page||1,doc.numPages);zoom=1;
-if(!b.cover){const p=await doc.getPage(1),v=p.getViewport({scale:260/p.getViewport({scale:1}).width}),c=document.createElement('canvas');c.width=v.width;c.height=v.height;await p.render({canvasContext:c.getContext('2d'),viewport:v}).promise;b.cover=c.toDataURL('image/jpeg',.7)}
-db(b).catch(()=>{});body.className='';$('name').textContent=b.title||b.name.replace(/\.pdf$/i,'');$('range').max=doc.numPages;list();await chapters();build()}
-catch(e){doc=null;home();$('name').textContent='Could not open that PDF'}}
-async function chapters(){chaps=[];try{const walk=async items=>{for(const o of items||[]){try{const d=typeof o.dest==='string'?await doc.getDestination(o.dest):o.dest;
-chaps.push({title:o.title,page:await doc.getPageIndex(d[0])+1})}catch(e){}await walk(o.items)}};await walk(await doc.getOutline())}catch(e){}
-if(!chaps.length)for(let i=1;i<=doc.numPages;i+=10)chaps.push({title:`Pages ${i}–${Math.min(i+9,doc.numPages)}`,page:i});
-chaps.forEach((c,i)=>c.end=Math.max(c.page,(chaps[i+1]?.page??doc.numPages+1)-1))}
-function chapterList(){$('chap').replaceChildren(...chaps.map(c=>{const r=document.createElement('div'),b=document.createElement('button'),x=document.createElement('input');
-r.className='row';b.className='ch';b.textContent=c.title;if(page>=c.page&&page<=c.end)b.style.color='var(--a)';b.onclick=()=>{$('sheet').close();show(c.page)};
-x.type='checkbox';x.checked=read.includes(c.page);x.setAttribute('aria-label','Read');x.onchange=()=>{read=x.checked?[...read,c.page]:read.filter(p=>p!==c.page);save()};r.append(b,x);return r}))}
-async function home(){quiet();gen++;obs&&obs.disconnect();doc=null;body.className='home';$('name').textContent='Library';let all=[];try{all=await db()}catch(e){}
-all.sort((a,b)=>(a.title!==undefined)-(b.title!==undefined));const books=[...new Map(all.map(b=>[b.name+b.blob.size,b])).values()];
-const g=document.createElement('div');g.id='shelf';if(!books.length)g.textContent='Tap “Add book” and choose your PDF.';
-books.forEach(b=>{const w=document.createElement('div'),x=document.createElement('button'),i=new Image(),t=document.createElement('button'),s=get('book:'+b.name+b.blob.size,{});
-i.alt='';if(b.cover)i.src=b.cover;x.append(i,b.title||b.name.replace(/\.pdf$/i,''));x.onclick=()=>load(b);
-t.className='e';t.textContent=(s.page?'Page '+s.page+', ':'')+'Edit';t.onclick=()=>{editing=b;$('title').value=b.title||b.name.replace(/\.pdf$/i,'');$('pic').value='';$('dlg').showModal()};w.append(x,t);g.append(w)});view.replaceChildren(g)}
-$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;let old;try{old=(await db()).find(b=>b.title!==undefined&&b.name===f.name&&b.blob.size===f.size)}catch(x){}e.target.value='';load(old||{name:f.name,blob:f})};
-$('no').onclick=()=>$('dlg').close();
-$('ok').onclick=async()=>{const f=$('pic').files[0];editing.title=$('title').value.trim();
-if(f)try{const m=await createImageBitmap(f),c=document.createElement('canvas'),s=Math.max(260/m.width,390/m.height);c.width=260;c.height=390;c.getContext('2d').drawImage(m,(260-m.width*s)/2,(390-m.height*s)/2,m.width*s,m.height*s);editing.cover=c.toDataURL('image/jpeg',.8)}catch(x){}
-try{await db(editing)}catch(x){}$('dlg').close();home()};
-// graphics
-const sliders=[['dim','Dim',0,80],['warm','Warmth',0,100],['sat','Saturation',0,200],['con','Contrast',50,200]];
-$('gfx').innerHTML=sliders.map(([k,n,a,b])=>`<label class="row">${n}<input type="range" min="${a}" max="${b}" data-s="${k}"></label>`).join('')+'<label class="row">Grayscale<input type="checkbox" data-s="gray"></label><label class="row">Inverted<input type="checkbox" data-s="inv"></label><div class="row"><button id="reset">Reset graphics</button></div>';
-function apply(){view.style.filter=doc||!body.classList.contains('home')?`brightness(${100-set.dim}%) sepia(${set.warm}%) saturate(${set.sat}%) contrast(${set.con}%) grayscale(${+set.gray}) invert(${+set.inv})`:'';
-document.querySelectorAll('[data-s]').forEach(i=>i.type==='checkbox'?i.checked=set[i.dataset.s]:i.value=set[i.dataset.s]);
-document.querySelectorAll('[data-d]').forEach(b=>b.className=b.dataset.d===set.dir?'on':'');put('settings',set)}
-$('sheet').oninput=e=>{const k=e.target.dataset.s;if(!k)return;set[k]=e.target.type==='checkbox'?e.target.checked:+e.target.value;apply();if(k==='split'||k==='rfirst'){half=0;build()}};
-$('reset').onclick=()=>{Object.assign(set,{dim:0,warm:0,sat:100,con:100,gray:false,inv:false});apply()};
-$('dir').onclick=e=>{const d=e.target.dataset.d;if(d){set.dir=d;apply();build()}};
-$('tabs').onclick=e=>{const t=e.target.dataset.t;if(!t)return;for(const b of $('tabs').children){b.className=b===e.target?'on':'';$(b.dataset.t).hidden=b.dataset.t!==t}if(t==='chap')chapterList()};
-const open=()=>{if(!doc)return;apply();note('');if(!$('chap').hidden)chapterList();$('sheet').showModal()};
-$('gear').onclick=open;$('close').onclick=()=>$('sheet').close();$('lib').onclick=()=>{view.style.filter='';home()};
-// turning, tapping, zooming
-function turn(n){if(!doc)return;left=set.secs;if(set.dir==='down')view.scrollBy({top:n*view.clientHeight*.85,behavior:'smooth'});else if(wide&&half===(n>0?0:1)){half=n>0?1:0;build()}else if(page+n>0&&page+n<=doc.numPages){show(page+n);half=n<0?1:0}}
-const zoomTo=z=>{if(!doc)return;zoom=Math.min(4,Math.max(1,z));build()};
-$('prev').onclick=()=>turn(-1);$('next').onclick=()=>turn(1);$('range').onchange=e=>show(+e.target.value);
-$('in').onclick=()=>zoomTo(zoom+.25);$('out').onclick=()=>zoomTo(zoom-.25);$('fit').onclick=()=>zoomTo(1);
-let timer,last=0;
-view.onclick=e=>{if(!doc)return;clearTimeout(timer);if(Date.now()-last<300){last=0;return open()}last=Date.now();
-const x=e.clientX/innerWidth;timer=setTimeout(()=>{if(set.tap&&(x<.3||x>.7))turn((x>.7?1:-1)*(set.dir==='rtl'?-1:1));else{body.classList.toggle('bare');if(set.dir!=='down')build()}},300)};
-let start=0,ratio=1;
-const gap=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
-view.addEventListener('touchstart',e=>{if(doc&&e.touches.length===2){start=gap(e.touches);ratio=1}},{passive:true});
-view.addEventListener('touchmove',e=>{if(start&&e.touches.length===2){e.preventDefault();ratio=gap(e.touches)/start;for(const el of view.children)el.style.transform=`scale(${ratio})`}},{passive:false});
-view.addEventListener('touchend',()=>{if(start){start=0;for(const el of view.children)el.style.transform='';zoomTo(zoom*ratio)}});
-view.addEventListener('wheel',e=>{if(e.ctrlKey&&doc){e.preventDefault();zoomTo(zoom-Math.sign(e.deltaY)*.2)}},{passive:false});
-addEventListener('keydown',e=>{if($('sheet').open||$('dlg').open)return;if(e.key==='ArrowRight')turn(set.dir==='rtl'?-1:1);if(e.key==='ArrowLeft')turn(set.dir==='rtl'?1:-1)});
-// auto turn
-let auto=false,left=0;set.secs=set.secs||30;
-const time=s=>s<60?s+' s':Math.floor(s/60)+' min'+(s%60?' '+s%60+' s':'');
-function timing(s){set.secs=Math.min(600,Math.max(3,s));left=set.secs;$('secs').value=set.secs;$('tlabel').textContent=time(set.secs);put('settings',set)}
-function run(on){auto=on;left=set.secs;$('go').textContent=on?'Stop':'Start';$('auto').className=on?'on':'';$('auto').textContent='⏱'}
-$('auto').onclick=()=>{timing(set.secs);$('timer').showModal()};$('tclose').onclick=()=>$('timer').close();
-$('secs').oninput=e=>timing(+e.target.value);$('less').onclick=()=>timing(set.secs-1);$('more').onclick=()=>timing(set.secs+1);
-$('go').onclick=()=>{run(!auto);$('timer').close()};
-setInterval(()=>{if(!auto)return;if(!doc)return run(false);if(document.hidden||document.querySelector('dialog[open]'))return;
-$('auto').textContent=--left>0?left:'⏱';if(left>0)return;
-const end=set.dir==='down'?view.scrollTop+view.clientHeight>=view.scrollHeight-4:page===doc.numPages&&(!wide||half===1);
-if(end)run(false);else turn(1)},1000);
-$('bm').onclick=()=>{if(!doc)return;$('mark').onclick();status()};
-$('msg').onclick=()=>{open();$('tabs').querySelector('[data-t=chap]').click()};
-// tools
-function list(){$('marks').replaceChildren(new Option('Saved ('+marks.length+')',''),...marks.map(m=>new Option('Page '+m,m)))}
-const text=async n=>(await(await doc.getPage(n)).getTextContent()).items.map(i=>i.str).join(' ');
-$('mark').onclick=()=>{const has=marks.includes(page);marks=has?marks.filter(m=>m!==page):[...marks,page].sort((a,b)=>a-b);list();save();note(has?'Removed':'Saved page '+page)};
-$('marks').onchange=e=>{if(e.target.value){$('sheet').close();show(+e.target.value)}};
-$('find').onclick=async()=>{const w=$('q').value.trim().toLowerCase();if(!w)return;const go=n=>{$('sheet').close();show(n)};if(/^\d+$/.test(w))return go(+w);note('Searching…');
-for(let i=1;i<=doc.numPages;i++){const n=(page-1+i)%doc.numPages+1;if((await text(n)).toLowerCase().includes(w))return go(n)}note('Not found')};
-$('say').onclick=async()=>{if(speaking)return quiet();if(!window.speechSynthesis)return note('Not supported here');
-const parts=(await text(page)).match(/[^.!?]{1,200}[.!?]?/g);if(!parts)return note('No text on this page');speaking=true;$('say').textContent='Stop';
-parts.forEach((s,i)=>{const u=new SpeechSynthesisUtterance(s);if(i===parts.length-1)u.onend=quiet;speechSynthesis.speak(u)})};
-apply();view.style.filter='';home();
+    const $=id=>document.getElementById(id),view=$('view'),body=document.body;
+    const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+    const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+    const set=Object.assign({dir:'ltr',tap:true,anim:true,dim:0,warm:0,sat:100,con:100,gray:false,inv:false,split:false,rfirst:false,style:'slide'},get('settings',{}));
+    let half=0,wide=false;
+    let doc,page=1,zoom=1,key,marks=[],read=[],chaps=[],gen=0,obs,speaking=false,editing;
+    const note=t=>$('info').textContent=t;
+    let seen=0,touched=Date.now();
+    const stats=()=>get('stats',{days:{},goal:12}),dayKey=(d=new Date())=>[d.getFullYear(),d.getMonth()+1,d.getDate()].join('-');
+    function log(sec,pages){const t=stats(),d=t.days[dayKey()]||={s:0,p:0};d.s+=sec;d.p+=pages;put('stats',t)}
+    ['touchstart','click','keydown'].forEach(e=>addEventListener(e,()=>touched=Date.now(),{passive:true,capture:true}));
+    setInterval(()=>{if(doc&&!document.hidden&&(Date.now()-touched<180000||$('auto').className==='on'))log(10,0)},10000);
+    let toastTimer;function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>e.classList.remove('show'),2000)}
+    function statsPage(){const t=stats(),days=[...Array(60)].map((_,i)=>t.days[dayKey(new Date(Date.now()-i*864e5))]),all=Object.values(t.days);
+    const sum=k=>all.reduce((a,d)=>a+d[k],0),time=x=>x<3600?Math.floor(x/60)+' min':(x/3600).toFixed(1)+' h';
+    let streak=0;for(let i=days[0]?0:1;days[i];i++)streak++;const done=books.filter(b=>meta(b).status==='Completed').length;
+    const box=(v,l)=>{const d=make('div','box');d.append(make('b','',String(v)),make('small','',l));return d};
+    const chart=make('div','box chart'),last=days.slice(0,14).reverse(),max=Math.max(1,...last.map(d=>d?.s||0));
+    last.forEach(d=>{const i=make('i');i.style.height=(d?.s||0)/max*100+'%';chart.append(i)});
+    const goal=box(done+' / '+t.goal,'Books finished, goal'),p=make('progress');p.max=t.goal;p.value=done;goal.append(p);
+    [['−',-1],['+',1]].forEach(([l,n])=>{const x=make('button','',l);x.onclick=()=>{const u=stats();u.goal=Math.max(1,u.goal+n);put('stats',u);render()};goal.append(x)});
+    view.replaceChildren(box(time(days[0]?.s||0),'Read today'),box(time(sum('s')),'Total reading time'),box(sum('p'),'Pages turned'),box(streak+' 🔥','Day streak'),goal,make('h2','','Last 14 days'),chart)}
+    const save=()=>{const m=get(key,{});Object.assign(m,{page,marks,read,total:doc.numPages,time:Date.now()});
+    if(!m.manual&&m.status!=='Completed')m.status=page===doc.numPages?'Completed':'Reading';put(key,m)};
+    function db(write){return new Promise((ok,no)=>{const r=indexedDB.open('reader',1);
+    r.onupgradeneeded=()=>r.result.createObjectStore('s');r.onerror=no;
+    r.onsuccess=()=>{const s=r.result.transaction('s',write?'readwrite':'readonly').objectStore('s');
+    const q=write?s.put(write,write.name+write.blob.size):s.getAll();q.onsuccess=()=>ok(q.result);q.onerror=no}})}
+    function quiet(){speaking=false;window.speechSynthesis&&speechSynthesis.cancel();$('say').textContent='Read aloud'}
+    function status(){$('range').value=page;$('msg').textContent='Page '+page+' / '+doc.numPages;$('total').textContent=doc.numPages;$('bm').textContent=marks.includes(page)?'★':'☆';
+    if(seen&&seen!==page)log(0,1);seen=page;
+    chaps.forEach(c=>{if(page>=c.end&&page<=c.end+1&&!read.includes(c.page))read.push(c.page)});save()}
+    async function draw(el,n,h0){const g=doc,z=zoom,p=await doc.getPage(n);if(g!==doc)return;
+    const base=p.getViewport({scale:1}),cut=set.split&&base.width>base.height,bw=cut?base.width/2:base.width;el.dataset.wide=cut?1:'';
+    let fit=(view.clientWidth-8)/bw;
+    if(set.dir!=='down')fit=Math.min(fit,(view.clientHeight-8)/base.height);
+    const v=p.getViewport({scale:fit*zoom}),d=Math.min(devicePixelRatio||1,2),c=document.createElement('canvas');
+    c.width=v.width*d;c.height=v.height*d;c.style.width=v.width+'px';c.style.height=v.height+'px';
+    await p.render({canvasContext:c.getContext('2d'),viewport:v,transform:[d,0,0,d,0,0]}).promise;
+    if(g!==doc||z!==zoom)return;let out=[c],w=v.width,h=v.height;
+    if(cut){w=v.width/2;const order=set.rfirst?[1,0]:[0,1];out=(set.dir==='down'?order:[order[h0??half]]).map(s=>{const k=document.createElement('canvas');k.width=c.width/2;k.height=c.height;k.style.width=w+'px';k.style.height=v.height+'px';k.getContext('2d').drawImage(c,s*k.width,0,k.width,k.height,0,0,k.width,k.height);return k});h=v.height*out.length}
+    el.style.minHeight=h+'px';el.style.width=w+'px';el.replaceChildren(...out);return true}
+    async function show(n,step){if(!doc)return;quiet();half=0;page=Math.min(Math.max(1,n|0),doc.numPages);
+    if(set.dir==='down'&&view.querySelector('[data-n]')){view.querySelector(`[data-n="${page}"]`).scrollIntoView();return status()}
+    build()}
+    const cache=new Map();
+    function ready(n,h){const k=[n,h,zoom,set.split,set.rfirst,view.clientWidth,view.clientHeight].join();
+    if(!cache.has(k)){const el=document.createElement('div');el.className='pg one';
+    cache.set(k,draw(el,n,h).then(ok=>{if(!ok)cache.delete(k);return ok&&el}).catch(()=>{cache.delete(k)}));
+    if(cache.size>6)cache.delete(cache.keys().next().value)}return cache.get(k)}
+    async function single(g){const el=await ready(page,half);if(!el||g!==gen)return;wide=!!el.dataset.wide;
+    const old=view.querySelector(':scope>.one'),x=way*(set.dir==='rtl'?-1:1);way=0;
+    el.getAnimations().forEach(a=>a.cancel());el.style.cssText=`width:${el.style.width};min-height:${el.style.minHeight}`;
+    if(!old||old===el||!x||!set.anim||matchMedia('(prefers-reduced-motion:reduce)').matches){view.replaceChildren(el);view.scrollTo(0,0)}
+    else if(set.style==='curl')flip(el,old,x);
+    else{const dx=+old.dataset.dx||0;Object.assign(old.style,{position:'absolute',left:old.offsetLeft+'px',top:old.offsetTop+'px',margin:0,transform:''});view.replaceChildren(el,old);view.scrollTo(0,0);
+    const o={duration:360,easing:'cubic-bezier(.2,.8,.2,1)',fill:'both'},from=`translateX(${dx}px)`;let out;
+    if(set.style==='fade'){el.animate([{opacity:0},{opacity:1}],o);out=old.animate([{opacity:1},{opacity:0}],o)}
+    else{el.animate([{transform:`translateX(${x*view.clientWidth+dx}px)`},{transform:'none'}],o);out=old.animate([{transform:from},{transform:`translateX(${-x*view.clientWidth}px)`}],o)}
+    out.onfinish=()=>{old.remove();old.getAnimations().forEach(a=>a.cancel());delete old.dataset.dx}}
+    if(page<doc.numPages)ready(page+1,0);if(page>1)ready(page-1,0)}
+    // 3D page flip: a sheet with the page on the front and blank paper on the back
+    function flip(el,old,x){const stage=document.createElement('div'),sheet=document.createElement('div'),back=document.createElement('div'),front=x>0?old:el;
+    stage.className='stage';sheet.className='sheet';back.className='back';
+    Object.assign(stage.style,{left:old.offsetLeft+'px',top:old.offsetTop+'px',width:old.offsetWidth+'px',height:old.offsetHeight+'px'});
+    old.style.transform='';delete old.dataset.dx;if(x>0){view.replaceChildren(el,stage);view.scrollTo(0,0)}else view.append(stage);
+    front.style.margin=0;sheet.append(front,back);stage.append(sheet);
+    const turns=[{transform:'rotateY(0deg)'},{transform:'rotateY(-180deg)'}];if(x<0)turns.reverse();
+    const a=sheet.animate(turns,{duration:450,easing:'cubic-bezier(.645,.045,.355,1)',fill:'both'});
+    back.animate([{filter:'brightness(1)'},{filter:'brightness(.7)'},{filter:'brightness(1)'}],450);
+    a.onfinish=()=>{if(!stage.isConnected)return;if(x<0){el.style.margin='';view.replaceChildren(el)}else stage.remove();a.cancel()}}
+    async function build(){const g=++gen;obs&&obs.disconnect();if(set.dir==='down')view.replaceChildren();status();
+    if(set.dir!=='down')return single(g);
+    const b=(await doc.getPage(1)).getViewport({scale:1});if(g!==gen)return;
+    obs=new IntersectionObserver(es=>es.forEach(e=>{const el=e.target;if(e.isIntersecting){if(!el.firstChild)draw(el,+el.dataset.n).catch(()=>{})}else el.replaceChildren()}),{root:view,rootMargin:'600px'});
+    const w=(view.clientWidth-8)*zoom;
+    for(let i=1;i<=doc.numPages;i++){const el=document.createElement('div');el.className='pg';el.dataset.n=i;el.style.width=w+'px';el.style.minHeight=w*b.height/b.width+'px';view.append(el)}
+    view.querySelector(`[data-n="${page}"]`).scrollIntoView();[...view.children].forEach(el=>obs.observe(el))}
+    view.onscroll=()=>{if(!doc||set.dir!=='down')return;const mid=view.getBoundingClientRect().top+view.clientHeight/2;
+    const el=[...view.children].find(e=>e.getBoundingClientRect().bottom>mid);if(el&&el.dataset.n&&+el.dataset.n!==page){page=+el.dataset.n;status()}};
+    async function load(b){try{$('name').textContent='Opening…';doc=await pdfjsLib.getDocument({data:await b.blob.arrayBuffer(),isEvalSupported:false}).promise;
+    seen=0;cache.clear();key='book:'+b.name+b.blob.size;const s=get(key,{});marks=s.marks||[];read=s.read||[];page=Math.min(s.page||1,doc.numPages);zoom=1;
+    if(!b.cover){const p=await doc.getPage(1),v=p.getViewport({scale:260/p.getViewport({scale:1}).width}),c=document.createElement('canvas');c.width=v.width;c.height=v.height;await p.render({canvasContext:c.getContext('2d'),viewport:v}).promise;b.cover=c.toDataURL('image/jpeg',.7)}
+    b.added||=Date.now();db(b).catch(()=>{});body.className='';$('name').textContent=b.title||b.name.replace(/\.pdf$/i,'');$('range').max=doc.numPages;list();await chapters();build()}
+    catch(e){doc=null;home();$('name').textContent='Could not open that PDF'}}
+    async function chapters(){chaps=[];try{const walk=async items=>{for(const o of items||[]){try{const d=typeof o.dest==='string'?await doc.getDestination(o.dest):o.dest;
+    chaps.push({title:o.title,page:await doc.getPageIndex(d[0])+1})}catch(e){}await walk(o.items)}};await walk(await doc.getOutline())}catch(e){}
+    if(!chaps.length)for(let i=1;i<=doc.numPages;i+=10)chaps.push({title:`Pages ${i}–${Math.min(i+9,doc.numPages)}`,page:i});
+    chaps.forEach((c,i)=>c.end=Math.max(c.page,(chaps[i+1]?.page??doc.numPages+1)-1))}
+    function chapterList(){$('chap').replaceChildren(...chaps.map(c=>{const r=document.createElement('div'),b=document.createElement('button'),x=document.createElement('input');
+    r.className='row';b.className='ch';b.textContent=c.title;if(page>=c.page&&page<=c.end)b.style.color='var(--a)';b.onclick=()=>{$('sheet').close();show(c.page)};
+    x.type='checkbox';x.checked=read.includes(c.page);x.setAttribute('aria-label','Read');x.onchange=()=>{read=x.checked?[...read,c.page]:read.filter(p=>p!==c.page);save()};r.append(b,x);return r}))}
+    const colors={Reading:'#1b8ac4',Planned:'#8b7cf6',Completed:'#2e9e57',Paused:'#e08a1e',Dropped:'#e5484d'};
+    let tab='home',filter='All',query='',sort='recent',books=[];
+    const kid=b=>b.name+b.blob.size,meta=b=>get('book:'+kid(b),{}),titleOf=b=>b.title||b.name.replace(/\.pdf$/i,'');
+    const make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e};
+    const pic=b=>{const i=new Image();i.alt='';if(b.cover)i.src=b.cover;return i};
+    const bar=m=>{const p=make('progress');p.max=m.total||1;p.value=m.total?m.page:0;return p};
+    const info=m=>m.page?`Page ${m.page}${m.total?' of '+m.total:''}`:'Not started';
+    function card(b){const m=meta(b),w=make('div','card'),x=make('button'),t=make('button','more','⋮');
+    x.append(pic(b),(m.fav?'♥ ':'')+titleOf(b),make('br'),make('small','',(m.status?m.status+' · ':'')+info(m)),bar(m));if(m.tags?.length)x.append(make('small','',m.tags.join(' · ')));x.onclick=()=>load(b);
+    t.setAttribute('aria-label','Options for '+titleOf(b));t.onclick=()=>menu(b);w.append(x,t);return w}
+    function grid(list,empty){const g=make('div');g.id='shelf';if(!list.length)g.append(make('small','',empty));else g.append(...list.map(card));return g}
+    const recent=(a,b)=>(meta(b).time||b.added||0)-(meta(a).time||a.added||0);
+    function results(){if(tab==='saved')return grid(books.filter(b=>{const m=meta(b);return filter==='All'?m.fav||m.status||m.shelves?.length:filter==='Favorites'?m.fav:m.status===filter||m.shelves?.includes(filter)}).sort(recent),'Nothing here yet. Use ⋮ on a book to save it.');
+    return grid(books.filter(b=>(titleOf(b)+' '+(meta(b).tags||[]).join(' ')).toLowerCase().includes(query.toLowerCase())).sort(sort==='name'?(a,b)=>titleOf(a).localeCompare(titleOf(b)):recent),books.length?'No match.':'Tap “Add book” and choose your PDF.')}
+    function render(){if(doc)return;$('name').textContent={home:'Home',saved:'Saved',library:'Library',stats:'Stats'}[tab];
+    for(const b of $('nav').children)b.className=b.dataset.v===tab?'on':'';
+    if(tab==='stats')return statsPage();
+    if(tab==='home'){const going=books.filter(b=>meta(b).time&&meta(b).status!=='Completed').sort(recent).slice(0,5);
+    view.replaceChildren(make('h2','','Continue reading'),...going.map(b=>{const m=meta(b),r=make('button','cont'),d=make('span');d.append(titleOf(b),make('br'),make('small','',info(m)),bar(m));r.append(pic(b),d);r.onclick=()=>load(b);return r}));
+    if(!going.length)view.append(make('p','','Books you are reading appear here.'));
+    view.append(make('h2','','Recently added'),grid([...books].sort((a,b)=>(b.added||0)-(a.added||0)).slice(0,6),'Tap “Add book” to begin.'))
+    const unread=books.filter(b=>!meta(b).time).sort(()=>Math.random()-.5).slice(0,4);if(unread.length)view.append(make('h2','','Discover something new'),grid(unread,''))}
+    else{const tools=make('div','tools');
+    if(tab==='saved'){['All','Favorites',...Object.keys(colors),...new Set(books.flatMap(b=>meta(b).shelves||[]))].forEach(f=>{const b=make('button',f===filter?'on':'',f);b.onclick=()=>{filter=f;render()};tools.append(b)})}
+    else{const q=make('input'),o=make('button','',sort==='name'?'Sort: Name':'Sort: Recent');q.placeholder='Search your books';q.value=query;
+    q.oninput=()=>{query=q.value;$('shelf').replaceWith(results())};o.onclick=()=>{sort=sort==='name'?'recent':'name';render()};tools.append(q,o)}
+    view.replaceChildren(tools,results())}}
+    function menu(b){const m=meta(b),d=$('menu');d.replaceChildren(make('b','',titleOf(b)));
+    const item=(text,fn)=>{const x=make('button','',text);x.onclick=fn;d.append(x);return x};
+    const change=o=>{put('book:'+kid(b),Object.assign(m,o));d.close();render()};
+    item(m.fav?'♥ Remove from Favorites':'♡ Add to Favorites',()=>{change({fav:!m.fav});toast(m.fav?'♥ Added to Favorites':'Removed from Favorites')});
+    for(const [n,c] of Object.entries(colors)){const x=item('',()=>change({status:n,manual:true})),dot=make('span','','● ');dot.style.color=c;x.append(dot,n+(m.status===n?' ✓':''))}
+    item(m.status==='Completed'?'Mark as unread':'✓ Mark as read',()=>change(m.status==='Completed'?{status:'',manual:false,page:1}:{status:'Completed',manual:true}));
+    item('🏷 Tags',()=>tagMenu(b,m));
+    item('📚 Shelves',()=>tagMenu(b,m,'shelves','Shelves',[...new Set(books.flatMap(v=>meta(v).shelves||[]))]));
+    item('Edit name and cover',()=>{d.close();editing=b;$('title').value=titleOf(b);$('pic').value='';$('dlg').showModal()});
+    let sure=false;const del=item('Remove from library',async()=>{if(!sure){sure=true;del.textContent='Tap again to remove';return}
+    try{await remove(b);localStorage.removeItem('book:'+kid(b))}catch(e){}d.close();home()});
+    item('Close',()=>d.close());d.showModal()}
+    function tagMenu(b,m,field='tags',label='Tags',base=['Action','Romance','Comedy','Sci-fi','Fantasy','Horror','Mystery','Drama']){const d=$('menu'),chips=make('div','chips'),input=make('input'),add=make('button','','Add'),done=make('button','on','Done');
+    let mine=[...(m[field]||[])];const store=()=>{m[field]=mine;put('book:'+kid(b),m)};
+    const draw=()=>chips.replaceChildren(...[...new Set([...base,...mine])].map(t=>{const x=make('button',mine.includes(t)?'on':'',t);x.onclick=()=>{mine=mine.includes(t)?mine.filter(v=>v!==t):[...mine,t];store();draw()};return x}));
+    input.placeholder='New name';input.maxLength=20;
+    add.onclick=()=>{const t=input.value.trim();if(t&&!mine.some(v=>v.toLowerCase()===t.toLowerCase())){mine.push(t);store();draw()}input.value=''};
+    done.onclick=()=>{d.close();render()};draw();d.replaceChildren(make('b','',label),chips,input,add,done)}
+    function remove(b){return new Promise((ok,no)=>{const r=indexedDB.open('reader',1);r.onerror=no;
+    r.onsuccess=()=>{const t=r.result.transaction('s','readwrite'),s=t.objectStore('s');s.delete(kid(b));
+    const old=s.get('book');old.onsuccess=()=>{if(old.result&&kid(old.result)===kid(b))s.delete('book')};t.oncomplete=ok;t.onerror=no}})}
+    async function home(){quiet();gen++;obs&&obs.disconnect();doc=null;body.className='home';$('name').textContent='Library';let all=[];try{all=await db()}catch(e){}
+    all.sort((a,b)=>(a.title!==undefined)-(b.title!==undefined));books=[...new Map(all.map(b=>[kid(b),b])).values()];render();view.scrollTop=0}
+    $('nav').onclick=e=>{const v=e.target.closest('button')?.dataset.v;if(v){tab=v;render();view.scrollTop=0;view.classList.remove('enter');void view.offsetWidth;view.classList.add('enter');setTimeout(()=>view.classList.remove('enter'),700)}};
+    $('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;let old;try{old=(await db()).find(b=>b.title!==undefined&&b.name===f.name&&b.blob.size===f.size)}catch(x){}e.target.value='';load(old||{name:f.name,blob:f})};
+    $('no').onclick=()=>$('dlg').close();
+    $('ok').onclick=async()=>{const f=$('pic').files[0];editing.title=$('title').value.trim();
+    if(f)try{const m=await createImageBitmap(f),c=document.createElement('canvas'),s=Math.max(260/m.width,390/m.height);c.width=260;c.height=390;c.getContext('2d').drawImage(m,(260-m.width*s)/2,(390-m.height*s)/2,m.width*s,m.height*s);editing.cover=c.toDataURL('image/jpeg',.8)}catch(x){}
+    try{await db(editing)}catch(x){}$('dlg').close();home()};
+    // graphics
+    const sliders=[['dim','Dim',0,80],['warm','Warmth',0,100],['sat','Saturation',0,200],['con','Contrast',50,200]];
+    $('gfx').innerHTML=sliders.map(([k,n,a,b])=>`<label class="row">${n}<input type="range" min="${a}" max="${b}" data-s="${k}"></label>`).join('')+'<label class="row">Grayscale<input type="checkbox" data-s="gray"></label><label class="row">Inverted<input type="checkbox" data-s="inv"></label><div class="row"><button id="reset">Reset graphics</button></div>';
+    function apply(){view.style.filter=doc||!body.classList.contains('home')?`brightness(${100-set.dim}%) sepia(${set.warm}%) saturate(${set.sat}%) contrast(${set.con}%) grayscale(${+set.gray}) invert(${+set.inv})`:'';
+    document.querySelectorAll('[data-s]').forEach(i=>i.type==='checkbox'?i.checked=set[i.dataset.s]:i.value=set[i.dataset.s]);
+    document.querySelectorAll('[data-d]').forEach(b=>b.className=b.dataset.d===set.dir?'on':'');put('settings',set)}
+    $('sheet').oninput=e=>{const k=e.target.dataset.s;if(!k)return;set[k]=e.target.type==='checkbox'?e.target.checked:e.target.tagName==='SELECT'?e.target.value:+e.target.value;apply();if(k==='split'||k==='rfirst'){half=0;build()}};
+    $('reset').onclick=()=>{Object.assign(set,{dim:0,warm:0,sat:100,con:100,gray:false,inv:false});apply()};
+    $('dir').onclick=e=>{const d=e.target.dataset.d;if(d){set.dir=d;apply();build()}};
+    $('tabs').onclick=e=>{const t=e.target.dataset.t;if(!t)return;for(const b of $('tabs').children){b.className=b===e.target?'on':'';$(b.dataset.t).hidden=b.dataset.t!==t}if(t==='chap')chapterList()};
+    const open=()=>{if(!doc)return;apply();note('');if(!$('chap').hidden)chapterList();$('sheet').showModal()};
+    $('gear').onclick=open;$('close').onclick=()=>$('sheet').close();$('lib').onclick=()=>{view.style.filter='';home()};
+    // turning, tapping, zooming
+    function turn(n){if(!doc)return;left=set.secs;way=n;if(set.dir==='down')view.scrollBy({top:n*view.clientHeight*.85,behavior:'smooth'});else if(wide&&half===(n>0?0:1)){half=n>0?1:0;build()}else if(page+n>0&&page+n<=doc.numPages){show(page+n);half=n<0?1:0}}
+    let way=0;
+    function refit(){if(set.dir!=='down'){if(doc)build();return}for(const el of view.children)if(el.firstChild)draw(el,+el.dataset.n||page).catch(()=>{})}
+    function zoomTo(z,cx,cy){if(!doc)return;z=Math.min(4,Math.max(1,z));const r=z/zoom;if(r===1)return;
+    const box=view.getBoundingClientRect();cx??=box.left+box.width/2;cy??=box.top+box.height/2;
+    const a=[...view.children].find(e=>e.getBoundingClientRect().bottom>cy)||view.lastChild;if(!a)return;
+    cache.clear();const o=a.getBoundingClientRect(),ox=cx-o.left,oy=cy-o.top;zoom=z;
+    for(const el of view.children){el.style.width=parseFloat(el.style.width)*r+'px';el.style.minHeight=parseFloat(el.style.minHeight)*r+'px';
+    for(const c of el.children){c.style.width=parseFloat(c.style.width)*r+'px';c.style.height=parseFloat(c.style.height)*r+'px'}}
+    const n=a.getBoundingClientRect();view.scrollLeft+=n.left+ox*r-cx;view.scrollTop+=n.top+oy*r-cy;refit()}
+    $('hide').onclick=()=>{body.classList.add('bare');refit()};
+    $('prev').onclick=()=>turn(-1);$('next').onclick=()=>turn(1);$('range').onchange=e=>show(+e.target.value);
+    $('in').onclick=()=>zoomTo(zoom+.25);$('out').onclick=()=>zoomTo(zoom-.25);$('fit').onclick=()=>zoomTo(1);
+    let timer,last=0;
+    view.onclick=e=>{if(!doc)return;clearTimeout(timer);if(Date.now()-last<300){last=0;return open()}last=Date.now();
+    const x=e.clientX/innerWidth;timer=setTimeout(()=>{if(set.tap&&(x<.3||x>.7))turn((x>.7?1:-1)*(set.dir==='rtl'?-1:1));else{body.classList.toggle('bare');refit()}},300)};
+    let start=0,ratio=1,mx=0,my=0,frame=0;
+    const gap=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+    view.addEventListener('touchstart',e=>{const t=e.touches;if(doc&&t.length===2){start=gap(t);ratio=1;mx=(t[0].clientX+t[1].clientX)/2;my=(t[0].clientY+t[1].clientY)/2;
+    for(const el of view.children){const r=el.getBoundingClientRect();el.style.transformOrigin=`${mx-r.left}px ${my-r.top}px`}}},{passive:true});
+    view.addEventListener('touchmove',e=>{if(start&&e.touches.length===2){e.preventDefault();ratio=Math.min(4/zoom,Math.max(1/zoom,gap(e.touches)/start));
+    frame||=requestAnimationFrame(()=>{frame=0;if(start)for(const el of view.children)el.style.transform=`scale(${ratio})`})}},{passive:false});
+    view.addEventListener('touchend',()=>{if(start){start=0;for(const el of view.children)el.style.transform='';zoomTo(zoom*ratio,mx,my)}});
+    view.addEventListener('wheel',e=>{if(e.ctrlKey&&doc){e.preventDefault();zoomTo(zoom-Math.sign(e.deltaY)*.2)}},{passive:false});
+    addEventListener('keydown',e=>{if($('sheet').open||$('dlg').open)return;if(e.key==='ArrowRight')turn(set.dir==='rtl'?-1:1);if(e.key==='ArrowLeft')turn(set.dir==='rtl'?1:-1)});
+    // auto turn
+    let auto=false,left=0;set.secs=set.secs||30;
+    const time=s=>s<60?s+' s':Math.floor(s/60)+' min'+(s%60?' '+s%60+' s':'');
+    function timing(s){set.secs=Math.min(600,Math.max(3,s));left=set.secs;$('secs').value=set.secs;$('tlabel').textContent=time(set.secs);put('settings',set)}
+    function run(on){auto=on;left=set.secs;$('go').textContent=on?'Stop':'Start';$('auto').className=on?'on':'';$('auto').textContent='⏱'}
+    $('auto').onclick=()=>{timing(set.secs);$('timer').showModal()};$('tclose').onclick=()=>$('timer').close();
+    $('secs').oninput=e=>timing(+e.target.value);$('less').onclick=()=>timing(set.secs-1);$('more').onclick=()=>timing(set.secs+1);
+    $('go').onclick=()=>{run(!auto);$('timer').close()};
+    setInterval(()=>{if(!auto)return;if(!doc)return run(false);if(document.hidden||document.querySelector('dialog[open]'))return;
+    $('auto').textContent=--left>0?left:'⏱';if(left>0)return;
+    const end=set.dir==='down'?view.scrollTop+view.clientHeight>=view.scrollHeight-4:page===doc.numPages&&(!wide||half===1);
+    if(end)run(false);else turn(1)},1000);
+    $('bm').onclick=()=>{if(!doc)return;$('mark').onclick();status();toast(marks.includes(page)?'★ Bookmark saved':'Bookmark removed');$('bm').classList.remove('pulse');void $('bm').offsetWidth;$('bm').classList.add('pulse')};
+    $('msg').onclick=()=>{open();$('tabs').querySelector('[data-t=chap]').click()};
+    // swipe: the page follows the finger
+    let sx=null,sy=0,drag=0;
+    view.addEventListener('touchstart',e=>{sx=doc&&set.dir!=='down'&&zoom===1&&e.touches.length===1?e.touches[0].clientX:null;if(sx!==null)sy=e.touches[0].clientY;drag=0},{passive:true});
+    view.addEventListener('touchmove',e=>{const el=view.querySelector(':scope>.one');if(sx===null||!el||e.touches.length>1)return;const dx=e.touches[0].clientX-sx;
+    if(!drag&&Math.abs(dx)<Math.abs(e.touches[0].clientY-sy))return;e.preventDefault();drag=dx;el.style.transform=`translateX(${dx}px)`},{passive:false});
+    view.addEventListener('touchend',()=>{const el=view.querySelector(':scope>.one');if(sx===null||!drag||!el)return;const n=(drag<0?1:-1)*(set.dir==='rtl'?-1:1);
+    const can=n>0?page<doc.numPages||(wide&&half===0):page>1||(wide&&half===1);
+    if(Math.abs(drag)>60&&can){el.dataset.dx=drag;turn(n)}else{el.animate([{transform:el.style.transform},{transform:'none'}],200);el.style.transform=''}sx=null});
+    // tools
+    function list(){$('marks').replaceChildren(new Option('Saved ('+marks.length+')',''),...marks.map(m=>new Option('Page '+m,m)))}
+    const text=async n=>(await(await doc.getPage(n)).getTextContent()).items.map(i=>i.str).join(' ');
+    $('mark').onclick=()=>{const has=marks.includes(page);marks=has?marks.filter(m=>m!==page):[...marks,page].sort((a,b)=>a-b);list();save();note(has?'Removed':'Saved page '+page)};
+    $('marks').onchange=e=>{if(e.target.value){$('sheet').close();show(+e.target.value)}};
+    $('find').onclick=async()=>{const w=$('q').value.trim().toLowerCase();if(!w)return;const go=n=>{$('sheet').close();show(n)};if(/^\d+$/.test(w))return go(+w);note('Searching…');
+    for(let i=1;i<=doc.numPages;i++){const n=(page-1+i)%doc.numPages+1;if((await text(n)).toLowerCase().includes(w))return go(n)}note('Not found')};
+    $('say').onclick=async()=>{if(speaking)return quiet();if(!window.speechSynthesis)return note('Not supported here');
+    const parts=(await text(page)).match(/[^.!?]{1,200}[.!?]?/g);if(!parts)return note('No text on this page');speaking=true;$('say').textContent='Stop';
+    parts.forEach((s,i)=>{const u=new SpeechSynthesisUtterance(s);if(i===parts.length-1)u.onend=quiet;speechSynthesis.speak(u)})};
+    apply();view.style.filter='';home();
 </script></body></html>
